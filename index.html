@@ -2,19 +2,27 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>FIFA MUNDIAL - Open World Football</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
         }
         body {
             font-family: 'Arial', sans-serif;
             background: #1a1a1a;
             color: #fff;
             overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
         }
         #gameContainer {
             width: 100vw;
@@ -25,35 +33,222 @@
             display: block;
             width: 100%;
             height: 100%;
+            touch-action: none;
         }
         #ui {
             position: absolute;
-            top: 20px;
-            left: 20px;
-            background: rgba(0, 0, 0, 0.7);
-            padding: 20px;
-            border-radius: 10px;
-            font-size: 16px;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
             z-index: 100;
         }
         #stats {
             margin-bottom: 10px;
         }
         .stat-line {
-            margin: 5px 0;
+            margin: 4px 0;
+            font-size: 13px;
         }
-        #controls {
+        
+        /* Mobile Controls */
+        #mobileControls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 35%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Left Joystick */
+        #leftJoystickContainer {
             position: absolute;
             bottom: 20px;
             left: 20px;
-            background: rgba(0, 0, 0, 0.7);
-            padding: 15px;
-            border-radius: 10px;
-            font-size: 14px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #leftJoystick {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            position: absolute;
+            cursor: grab;
+        }
+
+        #leftJoystick:active {
+            background: rgba(255, 255, 255, 0.8);
+            cursor: grabbing;
+        }
+
+        /* Right Controls */
+        #rightControls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            flex-direction: column;
+            pointer-events: auto;
+        }
+
+        .actionButton {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .actionButton:active {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0.95);
+        }
+
+        #shootBtn {
+            background: rgba(255, 50, 50, 0.2);
+            border-color: rgba(255, 50, 50, 0.6);
+        }
+
+        #shootBtn:active {
+            background: rgba(255, 50, 50, 0.4);
+        }
+
+        #passBtn {
+            background: rgba(50, 150, 255, 0.2);
+            border-color: rgba(50, 150, 255, 0.6);
+        }
+
+        #passBtn:active {
+            background: rgba(50, 150, 255, 0.4);
+        }
+
+        #sprintBtn {
+            background: rgba(255, 200, 50, 0.2);
+            border-color: rgba(255, 200, 50, 0.6);
+        }
+
+        #sprintBtn:active {
+            background: rgba(255, 200, 50, 0.4);
+        }
+
+        /* Compass/Direction indicator */
+        #directionIndicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
             z-index: 100;
         }
-        .control-item {
-            margin: 5px 0;
+
+        #directionArrow {
+            width: 2px;
+            height: 30px;
+            background: #00ff00;
+            position: absolute;
+            transform-origin: center bottom;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            #ui {
+                font-size: 12px;
+            }
+            .stat-line {
+                font-size: 11px;
+            }
+            .actionButton {
+                width: 60px;
+                height: 60px;
+                font-size: 10px;
+            }
+            #leftJoystickContainer {
+                width: 100px;
+                height: 100px;
+            }
+            #leftJoystick {
+                width: 50px;
+                height: 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #ui {
+                top: 5px;
+                left: 5px;
+                font-size: 11px;
+                padding: 10px;
+            }
+            .stat-line {
+                font-size: 10px;
+            }
+            .actionButton {
+                width: 55px;
+                height: 55px;
+                font-size: 9px;
+            }
+            #leftJoystickContainer {
+                width: 90px;
+                height: 90px;
+                bottom: 15px;
+                left: 15px;
+            }
+            #leftJoystick {
+                width: 45px;
+                height: 45px;
+            }
+            #rightControls {
+                bottom: 15px;
+                right: 15px;
+                gap: 8px;
+            }
+        }
+
+        /* Portrait/Landscape specific */
+        @media (orientation: portrait) {
+            #mobileControls {
+                height: 40%;
+            }
+        }
+
+        @media (orientation: landscape) {
+            #ui {
+                font-size: 13px;
+            }
+            #mobileControls {
+                height: 45%;
+            }
         }
     </style>
 </head>
@@ -63,18 +258,36 @@
         <div id="ui">
             <div id="stats">
                 <div class="stat-line">⚽ Goals: <span id="goals">0</span></div>
-                <div class="stat-line">🎮 Player Pos: <span id="playerPos">0, 0, 0</span></div>
-                <div class="stat-line">🔋 Stamina: <span id="stamina">100</span>%</div>
-                <div class="stat-line">⚙️ FPS: <span id="fps">0</span></div>
+                <div class="stat-line">📍 Pos: <span id="playerPos">0, 0</span></div>
+                <div class="stat-line">⚡ Stamina: <span id="stamina">100</span>%</div>
+                <div class="stat-line">📊 FPS: <span id="fps">0</span></div>
             </div>
         </div>
-        <div id="controls">
-            <h3>⌨️ Controls</h3>
-            <div class="control-item">W/A/S/D - Move</div>
-            <div class="control-item">SPACE - Sprint</div>
-            <div class="control-item">MOUSE - Aim</div>
-            <div class="control-item">LEFT CLICK - Shoot</div>
-            <div class="control-item">RIGHT CLICK - Pass</div>
+
+        <!-- Direction Indicator -->
+        <div id="directionIndicator">
+            <div id="directionArrow"></div>
+        </div>
+
+        <!-- Mobile Touch Controls -->
+        <div id="mobileControls">
+            <!-- Left Joystick for Movement -->
+            <div id="leftJoystickContainer">
+                <div id="leftJoystick"></div>
+            </div>
+
+            <!-- Right Controls for Actions -->
+            <div id="rightControls">
+                <button id="sprintBtn" class="actionButton">
+                    ⚡<br>Sprint
+                </button>
+                <button id="shootBtn" class="actionButton">
+                    🎯<br>Shoot
+                </button>
+                <button id="passBtn" class="actionButton">
+                    🔄<br>Pass
+                </button>
+            </div>
         </div>
     </div>
 
@@ -84,5 +297,6 @@
     <script src="js/ai.js"></script>
     <script src="js/ball.js"></script>
     <script src="js/world.js"></script>
+    <script src="js/mobile-controls.js"></script>
 </body>
 </html>
