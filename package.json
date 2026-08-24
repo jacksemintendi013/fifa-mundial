@@ -1,0 +1,21 @@
+{
+  "name": "fifa-mundial",
+  "version": "0.1.0",
+  "description": "Open World 3D Football Game - FIFA MUNDIAL",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "build": "echo 'Build script not implemented yet'"
+  },
+  "keywords": [
+    "game",
+    "football",
+    "soccer",
+    "three.js",
+    "3d",
+    "open-world",
+    "multiplayer"
+  ],
+  "author": "jacksemintendi013",
+  "license": "MIT"
+}
