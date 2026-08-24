@@ -30,6 +30,7 @@ class Game {
         this.paused = false;
         this.lastFrameTime = Date.now();
         this.fps = 0;
+        this.isMobile = this.detectMobile();
 
         // Initialize components
         this.world = new World(this.scene);
@@ -37,12 +38,22 @@ class Game {
         this.player = new Player(this.scene, 0, 2, 20, this.ball, this);
         this.aiPlayers = this.createAIPlayers();
         this.inputManager = new InputManager(this.player);
+        
+        // Initialize mobile controls if on mobile device
+        if (this.isMobile) {
+            this.mobileControls = new MobileControls(this);
+            console.log('Mobile controls enabled');
+        }
 
         // Handle window resize
         window.addEventListener('resize', () => this.onWindowResize());
 
         // Start game loop
         this.animate();
+    }
+
+    detectMobile() {
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     }
 
     setupLights() {
@@ -84,7 +95,7 @@ class Game {
     updateStats() {
         document.getElementById('goals').textContent = this.goals;
         document.getElementById('playerPos').textContent = 
-            `${this.player.mesh.position.x.toFixed(1)}, ${this.player.mesh.position.y.toFixed(1)}, ${this.player.mesh.position.z.toFixed(1)}`;
+            `${this.player.mesh.position.x.toFixed(1)}, ${this.player.mesh.position.z.toFixed(1)}`;
         document.getElementById('stamina').textContent = Math.max(0, Math.min(100, this.player.stamina)).toFixed(0);
         document.getElementById('fps').textContent = this.fps;
     }
@@ -105,6 +116,11 @@ class Game {
 
         if (!this.paused) {
             this.gameTime += deltaTime;
+
+            // Update mobile controls
+            if (this.isMobile && this.mobileControls) {
+                this.mobileControls.update();
+            }
 
             // Update player
             this.player.update(deltaTime);
